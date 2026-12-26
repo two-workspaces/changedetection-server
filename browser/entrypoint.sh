@@ -15,5 +15,6 @@ esac
 export MAX_CONCURRENT_CHROME_PROCESSES
 echo "railway: up to $MAX_CONCURRENT_CHROME_PROCESSES browser(s) at once; memory: $seen"
 [ "$mem" -ge 900 ] || echo 'railway: with less than 1 GB, small and medium pages work but large ones can run out of memory'
+python3 /usr/local/share/railway/guard.py &
 # An empty host listens on IPv4 and IPv6; "::" would be IPv6 only.
 exec /usr/local/bin/entrypoint.sh --host ''

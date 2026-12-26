@@ -1,6 +1,9 @@
 """Starts changedetection.io with one change: when a check in Chrome fails because the Chrome
-service is down or out of memory, the watch says that in plain words. Upstream shows Playwright's
-own message, like "Page.evaluate: Target crashed"."""
+service is down or out of memory, the check ends at once and the watch says that in plain words.
+Upstream shows Playwright's own message, like "Page.evaluate: Target crashed", and can wait up to
+five minutes for a page that crashed, with every other page in the queue behind it."""
+import asyncio
+
 import changedetectionio
 
 PLAIN = 'or set this watch to the plain HTTP client under Edit, Request'
@@ -12,21 +15,45 @@ def explain_browser_errors():
     from changedetectionio.content_fetchers.exceptions import BrowserConnectError
     upstream_run = playwright.fetcher.run
 
-    async def run(self, *args, **kwargs):
+    async def run_until_crash(self, args, kwargs):
+        """Returns True when the page crashed, otherwise what upstream does: nothing, or its exception."""
+        crashed = []
+        watched = None
+        task = asyncio.ensure_future(upstream_run(self, *args, **kwargs))
         try:
-            return await upstream_run(self, *args, **kwargs)
+            while not task.done():
+                page = getattr(self, 'page', None)
+                if page is not None and page is not watched:
+                    page.on('crash', lambda *_: crashed.append(1))
+                    watched = page
+                await asyncio.wait({task}, timeout=3 if crashed else 0.5)
+                if crashed and not task.done():
+                    task.cancel()
+                    await asyncio.wait({task}, timeout=20)
+                    return True
+            await task
+            return False
+        finally:
+            if not task.done():
+                task.cancel()
+
+    async def run(self, *args, **kwargs):
+        detail = ''
+        try:
+            if not await run_until_crash(self, args, kwargs):
+                return
         except Exception as e:
             text = str(e)
+            detail = f' ({text.splitlines()[0][:200]})' if text else ''
             if 'connect_over_cdp' in text:
                 raise BrowserConnectError(
                     msg='Chrome is not available: the Chrome service did not answer in time. Check in Railway that it is '
-                        f'running, {PLAIN}. ({text.splitlines()[0][:200]})') from e
-            if any(t in text for t in CRASHED):
-                raise BrowserConnectError(
-                    msg='Chrome stopped while it was loading this page, most likely because the Chrome service ran out of '
-                        f'memory. Large pages need 1 GB: raise the limit of the Chrome service in Railway, {PLAIN}. '
-                        f'({text.splitlines()[0][:200]})') from e
-            raise
+                        f'running, {PLAIN}.{detail}') from e
+            if not any(t in text for t in CRASHED):
+                raise
+        raise BrowserConnectError(
+            msg='Chrome stopped while it was loading this page, most likely because the Chrome service ran out of '
+                f'memory. Large pages need 1 GB: raise the limit of the Chrome service in Railway, {PLAIN}.{detail}')
 
     playwright.fetcher.run = run
 
