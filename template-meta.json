@@ -4,5 +4,6 @@
   "description": "Get told when a web page changes: text, prices, stock. Chrome included",
   "category": "Automation",
   "image": "https://raw.githubusercontent.com/two-workspaces/changedetection-server/main/icon.svg",
-  "id": "a60b9883-efa4-4003-9ea2-9db91d25b612"
+  "id": "a60b9883-efa4-4003-9ea2-9db91d25b612",
+  "published": true
 }
