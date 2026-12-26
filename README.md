@@ -33,16 +33,16 @@
 
 **Sign in.** Open the domain of the changedetection.io service and enter `PASSWORD` from its **Variables** tab. There is one password and no user names. To change it, change the variable: that also signs every browser out. After three wrong passwords, an address waits 10 seconds before each further try. Two example watches are there at the start; delete them if you don't want them.
 
-**Choosing how a page is fetched.** New watches use plain fetching, which is quick and light. If a page shows nothing useful that way, open the watch, choose **Edit → Request** and pick the Chromium option.
+**Choosing how a page is fetched.** New watches use plain fetching, which is quick and light. If a page shows nothing useful that way, open the watch, choose **Edit → Request** and pick **Playwright Chromium/Javascript**.
 
-**Notifications.** Add addresses under **Settings → Notifications**: Discord, Slack, Telegram, webhooks and many others. For email, [Railway allows outbound SMTP on the Pro plan and up](https://docs.railway.com/networking/outbound-networking); on other plans use a service that sends through a web API.
+**Notifications.** Open the bell icon (**Notifications**) to add addresses: Discord, Slack, Telegram, webhooks and many others. For email, [Railway allows outbound SMTP on the Pro plan and up](https://docs.railway.com/networking/outbound-networking); on other plans use a service that sends through a web API.
 
 **Memory and cost.** Measured on Railway:
 
 | Service | At rest | Working |
 | --- | --- | --- |
-| changedetection.io | 0.11 to 0.15 GB | up to 0.36 GB with 42 watches, six people browsing and Chrome checks running |
-| Chrome | about 0.08 GB before the first page | up to 0.7 GB on a 1 GB service |
+| changedetection.io | 0.11 to 0.19 GB | up to 0.36 GB with 42 watches, six people browsing and Chrome checks running |
+| Chrome | about 0.1 GB before the first page, about 0.5 GB afterwards | up to 0.7 GB on a 1 GB service, 0.8 GB without a limit |
 
 Give Chrome 1 GB. With 0.5 GB, five of six well-known sites we tried loaded (Wikipedia, BBC, The Guardian, GitHub, example.com) and Amazon's home page ran out of memory; with 1 GB all six loaded. A check in Chrome took 8 to 50 seconds including the wait. If you only need plain fetching, delete the Chrome service and the variable `PLAYWRIGHT_DRIVER_URL`.
 
