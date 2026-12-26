@@ -59,7 +59,7 @@ while True:
         continue
     pid, mb = largest_page()
     if pid:
-        print(f'railway: closing a page of {mb} MB, the service is out of memory ({used >> 20} of {limit >> 20} MB in use, '
+        print(f'railway: closing a page of {mb} MB, the service is running out of memory ({used >> 20} of {limit >> 20} MB in use, '
               f'{pressure:.0f}% stalled). Large pages need a larger limit.', flush=True)
         try:
             os.kill(pid, signal.SIGKILL)

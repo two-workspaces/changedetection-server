@@ -3,6 +3,7 @@ service is down or out of memory, the check ends at once and the watch says that
 Upstream shows Playwright's own message, like "Page.evaluate: Target crashed", and can wait up to
 five minutes for a page that crashed, with every other page in the queue behind it."""
 import asyncio
+from urllib.parse import urlsplit
 
 import changedetectionio
 
@@ -14,6 +15,20 @@ def explain_browser_errors():
     from changedetectionio.content_fetchers import playwright
     from changedetectionio.content_fetchers.exceptions import BrowserConnectError
     upstream_run = playwright.fetcher.run
+
+    async def check_it_answers(self):
+        """A stopped Chrome service swallows the connection, and the wait for a free browser is long: ask first."""
+        if getattr(self, 'browser_connection_is_custom', False):
+            return
+        url = urlsplit(self.browser_connection_url)
+        try:
+            _, writer = await asyncio.wait_for(
+                asyncio.open_connection(url.hostname, url.port or (443 if url.scheme == 'wss' else 80)), timeout=15)
+            writer.close()
+        except (OSError, TimeoutError) as e:
+            raise BrowserConnectError(
+                msg='Chrome is not available: the Chrome service does not answer. Check in Railway that it is running, '
+                    f'{PLAIN}. ({str(e) or "no answer in 15 seconds"})') from e
 
     async def run_until_crash(self, args, kwargs):
         """Returns True when the page crashed, otherwise what upstream does: nothing, or its exception."""
@@ -39,6 +54,7 @@ def explain_browser_errors():
 
     async def run(self, *args, **kwargs):
         detail = ''
+        await check_it_answers(self)
         try:
             if not await run_until_crash(self, args, kwargs):
                 return
