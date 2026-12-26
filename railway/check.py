@@ -11,6 +11,7 @@ import os
 import secrets
 import sys
 import urllib.parse
+import zoneinfo
 
 KEPT = '/datastore/.railway-login'
 
@@ -52,6 +53,11 @@ def check_vars():
                  'PLAYWRIGHT_DRIVER_URL must look like ws://chrome.railway.internal:3000, the private address of the '
                  'Chrome service. Restore the value the template set, or delete the variable to work without Chrome, '
                  'then redeploy.')
+    if env('TZ'):
+        try:
+            zoneinfo.ZoneInfo(env('TZ'))
+        except (ValueError, OSError, zoneinfo.ZoneInfoNotFoundError):
+            fail('TZ is not a time zone', f'TZ is "{env("TZ")}". Set a name like UTC or Europe/Berlin, then redeploy.')
     for name in ('FETCH_WORKERS', 'MINIMUM_SECONDS_RECHECK_TIME', 'PAGE_WATCH_LIMIT'):
         if env(name) and not env(name).isdigit():
             fail(f'{name} is not a number', f'{name} is "{env(name)}". Set a whole number or delete it, then redeploy.')

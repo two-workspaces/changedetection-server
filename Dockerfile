@@ -27,7 +27,8 @@ RUN set -eu; \
     useradd --uid 1000 --home-dir /tmp --no-create-home --shell /usr/sbin/nologin app
 
 # X-Forwarded-* counts only when it comes from Railway's proxy (100.64.0.0/10).
-ENV PORT=5000 LOGGER_LEVEL=INFO USE_X_SETTINGS=1 USE_X_SETTINGS_TRUSTED_PROXIES=100.64.0.0/10
+# Files are flushed to the volume at once, so a hard stop can't leave an empty one.
+ENV PORT=5000 LOGGER_LEVEL=INFO FORCE_FSYNC_DATA_IS_CRITICAL=true USE_X_SETTINGS=1 USE_X_SETTINGS_TRUSTED_PROXIES=100.64.0.0/10
 EXPOSE 5000
 ENTRYPOINT ["/usr/local/share/railway/entrypoint.sh"]
 CMD []

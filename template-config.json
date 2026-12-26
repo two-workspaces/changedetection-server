@@ -5,7 +5,7 @@
       "name": "changedetection.io",
       "build": {},
       "source": {
-        "image": "dgtlmoon/changedetection.io:0.71.5"
+        "image": "ghcr.io/two-workspaces/changedetection-server:SHA"
       },
       "deploy": {
         "startCommand": null,
@@ -28,26 +28,57 @@
         }
       },
       "variables": {
-        "PORT": {
-          "defaultValue": "5000",
-          "isOptional": false,
-          "description": "x"
+        "PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated password for signing in (10+ characters). A new value here changes the password and signs every browser out.",
+          "isOptional": false
+        },
+        "BASE_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Address used for the links in notifications. Change it when you add your own domain.",
+          "isOptional": false
         },
         "PLAYWRIGHT_DRIVER_URL": {
           "defaultValue": "ws://${{Chrome.RAILWAY_PRIVATE_DOMAIN}}:3000",
-          "isOptional": false,
-          "description": "x"
+          "description": "Private address of the Chrome service, for pages that need JavaScript; leave as is.",
+          "isOptional": false
+        },
+        "TZ": {
+          "defaultValue": "UTC",
+          "description": "Time zone for schedules and dates, for example Europe/Berlin.",
+          "isOptional": false
+        },
+        "ALLOW_IANA_RESTRICTED_ADDRESSES": {
+          "defaultValue": "false",
+          "description": "false refuses watches and notifications that point to private addresses, such as other services in your project. Set true only if you need that.",
+          "isOptional": false
+        },
+        "DISABLE_VERSION_CHECK": {
+          "defaultValue": "true",
+          "description": "true sends nothing to the makers of changedetection.io. false reports the version, a random ID and the number of watches, and shows when a new version is out.",
+          "isOptional": false
+        },
+        "PORT": {
+          "defaultValue": "5000",
+          "description": "Port the app listens on; the public domain uses it. Leave as is.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "15",
+          "description": "Time for the app to stop cleanly before a redeploy.",
+          "isOptional": false
         }
-      }
+      },
+      "icon": "https://raw.githubusercontent.com/two-workspaces/changedetection-server/main/icon.svg"
     },
     "a28e39a0-0a43-4eef-be2f-7addfb127a60": {
       "name": "Chrome",
       "build": {},
       "source": {
-        "image": "dgtlmoon/sockpuppetbrowser:chrome-headless-shell"
+        "image": "ghcr.io/two-workspaces/changedetection-server/chrome:SHA"
       },
       "deploy": {
-        "startCommand": "/usr/local/bin/entrypoint.sh --host ''",
+        "startCommand": null,
         "healthcheckPath": null,
         "restartPolicyType": "ON_FAILURE",
         "restartPolicyMaxRetries": 10
@@ -60,20 +91,21 @@
       "variables": {
         "SCREEN_WIDTH": {
           "defaultValue": "1280",
-          "isOptional": false,
-          "description": "x"
+          "description": "Width in pixels of the browser window pages are loaded in.",
+          "isOptional": false
         },
         "SCREEN_HEIGHT": {
           "defaultValue": "1024",
-          "isOptional": false,
-          "description": "x"
+          "description": "Height in pixels of the browser window pages are loaded in.",
+          "isOptional": false
         },
-        "MAX_CONCURRENT_CHROME_PROCESSES": {
-          "defaultValue": "2",
-          "isOptional": false,
-          "description": "x"
+        "ALLOW_PRIVATE_ADDRESSES": {
+          "defaultValue": "false",
+          "description": "false keeps pages in Chrome away from private addresses. Set true, together with ALLOW_IANA_RESTRICTED_ADDRESSES on the other service, only to watch pages inside your own Railway project.",
+          "isOptional": false
         }
-      }
+      },
+      "icon": "https://devicons.railway.com/i/chrome.svg"
     }
   }
 }
