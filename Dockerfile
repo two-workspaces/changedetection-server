@@ -28,8 +28,10 @@ RUN set -eu; \
 
 # X-Forwarded-* counts only when it comes from Railway's proxy (100.64.0.0/10), which writes two
 # addresses: the visitor's, then its own edge's. The wait after wrong passwords goes by the first.
+# Screenshots of long pages are taken in pieces of 3000 pixels instead of 10000: one large piece
+# alone could use up a small Chrome service's memory.
 # Files are flushed to the volume at once, so a hard stop can't leave an empty one.
-ENV PORT=5000 LOGGER_LEVEL=INFO FORCE_FSYNC_DATA_IS_CRITICAL=true USE_X_SETTINGS=1 USE_X_SETTINGS_PROXY_COUNT=2 \
+ENV PORT=5000 LOGGER_LEVEL=INFO SCREENSHOT_CHUNK_HEIGHT=3000 FORCE_FSYNC_DATA_IS_CRITICAL=true USE_X_SETTINGS=1 USE_X_SETTINGS_PROXY_COUNT=2 \
     USE_X_SETTINGS_TRUSTED_PROXIES=100.64.0.0/10
 EXPOSE 5000
 ENTRYPOINT ["/usr/local/share/railway/entrypoint.sh"]

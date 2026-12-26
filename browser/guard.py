@@ -1,6 +1,7 @@
 """Closes the page that is about to use up the service's memory. Without this, a page that is too
-large stalls the whole service for a minute or two before the kernel steps in, and every other
-watch waits. changedetection.io then says on the watch what happened."""
+large can stall the whole service for a minute before the kernel steps in, and every other watch
+waits. changedetection.io then says on the watch what happened. It acts early, at 70%: the rest is
+Chrome's own program code, and once that has to be read from disk again nothing moves any more."""
 import os
 import signal
 import sys
@@ -25,7 +26,7 @@ def stalled():
 
 def in_use():
     stat = dict(line.split() for line in read('memory.stat').splitlines())
-    return int(stat['anon'])
+    return int(stat['anon']) + int(stat['shmem'])
 
 
 def largest_page():
@@ -48,12 +49,12 @@ except (OSError, ValueError):
     sys.exit()  # no limit to go by
 strikes = 0
 while True:
-    time.sleep(1)
+    time.sleep(0.5)
     try:
         used, pressure = in_use(), stalled()
     except (OSError, ValueError, KeyError):
         continue
-    strikes = strikes + 1 if used > 0.85 * limit or pressure > 25 else 0
+    strikes = strikes + 1 if used > 0.7 * limit or pressure > 25 else 0
     if strikes < 2:
         continue
     pid, mb = largest_page()
