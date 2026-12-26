@@ -1,0 +1,79 @@
+{
+  "buckets": {},
+  "services": {
+    "c9528997-76ee-4a73-869e-c59b04f7d767": {
+      "name": "changedetection.io",
+      "build": {},
+      "source": {
+        "image": "dgtlmoon/changedetection.io:0.71.5"
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/login",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "requiredMountPath": "/datastore"
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:5000": {
+            "port": 5000
+          }
+        },
+        "tcpProxies": {}
+      },
+      "volumeMounts": {
+        "078336b5-59b6-4794-9988-8b46ff1c270c": {
+          "mountPath": "/datastore"
+        }
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "5000",
+          "isOptional": false,
+          "description": "x"
+        },
+        "PLAYWRIGHT_DRIVER_URL": {
+          "defaultValue": "ws://${{Chrome.RAILWAY_PRIVATE_DOMAIN}}:3000",
+          "isOptional": false,
+          "description": "x"
+        }
+      }
+    },
+    "a28e39a0-0a43-4eef-be2f-7addfb127a60": {
+      "name": "Chrome",
+      "build": {},
+      "source": {
+        "image": "dgtlmoon/sockpuppetbrowser:chrome-headless-shell"
+      },
+      "deploy": {
+        "startCommand": "/usr/local/bin/entrypoint.sh --host ''",
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "volumeMounts": {},
+      "variables": {
+        "SCREEN_WIDTH": {
+          "defaultValue": "1280",
+          "isOptional": false,
+          "description": "x"
+        },
+        "SCREEN_HEIGHT": {
+          "defaultValue": "1024",
+          "isOptional": false,
+          "description": "x"
+        },
+        "MAX_CONCURRENT_CHROME_PROCESSES": {
+          "defaultValue": "2",
+          "isOptional": false,
+          "description": "x"
+        }
+      }
+    }
+  }
+}

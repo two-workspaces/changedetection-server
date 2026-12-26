@@ -1,0 +1,21 @@
+#!/bin/sh
+# Starts Chrome with two changes to what upstream's server asks for.
+# 1. Upstream switches the cross-origin rules off; here they stay on, so a page can't read what
+#    another address answers.
+# 2. Private, link-local and loopback addresses and Railway's internal names don't resolve.
+#    changedetection.io checks the address of a watch, but not where a page in Chrome goes from
+#    there. The rule comes last, so a connection can't replace it.
+for a in "$@"; do
+  shift
+  case "$a" in --disable-web-security*) ;; *) set -- "$@" "$a" ;; esac
+done
+if [ "${ALLOW_PRIVATE_ADDRESSES:-false}" = true ]; then
+  exec /usr/bin/chrome-headless-shell "$@"
+fi
+n='~NOTFOUND'
+rules="MAP *.internal $n,MAP localhost $n,MAP *.localhost $n,MAP *.local $n"
+rules="$rules,MAP 0.*.*.* $n,MAP 10.*.*.* $n,MAP 127.*.*.* $n,MAP 169.254.*.* $n,MAP 192.168.*.* $n"
+i=16; while [ $i -le 31 ]; do rules="$rules,MAP 172.$i.*.* $n"; i=$((i + 1)); done
+i=64; while [ $i -le 127 ]; do rules="$rules,MAP 100.$i.*.* $n"; i=$((i + 1)); done
+rules="$rules,MAP [::* $n,MAP [fc* $n,MAP [fd* $n,MAP [fe* $n"
+exec /usr/bin/chrome-headless-shell "$@" "--host-resolver-rules=$rules"

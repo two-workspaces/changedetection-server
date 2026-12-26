@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="A page with one line marked as changed">
+  <rect x="22" y="12" width="84" height="104" rx="10" fill="#f5f7fa" stroke="#33475b" stroke-width="5"/>
+  <g fill="#9aa9b8">
+    <rect x="36" y="30" width="44" height="8" rx="4"/>
+    <rect x="36" y="48" width="56" height="8" rx="4"/>
+    <rect x="36" y="92" width="38" height="8" rx="4"/>
+  </g>
+  <rect x="29" y="63" width="70" height="20" rx="5" fill="#c9efd6"/>
+  <rect x="36" y="69" width="50" height="8" rx="4" fill="#1f9254"/>
+  <circle cx="103" cy="25" r="15" fill="#e4572e" stroke="#fff" stroke-width="5"/>
+</svg>
